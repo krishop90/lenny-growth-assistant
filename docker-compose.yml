@@ -1,0 +1,40 @@
+services:
+  # Backend connects to Supabase (DATABASE_URL in .env) and to Ollama on your host.
+  backend:
+    build: ./backend
+    env_file: .env
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the container reach host Ollama
+    volumes:
+      - ./data/transcripts:/data/transcripts:ro
+
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_BASE: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  # ---- Optional: local Postgres instead of Supabase ----
+  # Uncomment this and set DATABASE_URL to
+  #   postgresql+psycopg://postgres:postgres@db:5432/lenny
+  # db:
+  #   image: pgvector/pgvector:pg16
+  #   environment:
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+  #     POSTGRES_DB: lenny
+  #   ports: ["5432:5432"]
+  #   volumes: ["pgdata:/var/lib/postgresql/data"]
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U postgres"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 10
+
+# volumes:
+#   pgdata:
